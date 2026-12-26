@@ -1,0 +1,12 @@
+.env
+data/
+*.pkl
+*.sqlite3
+# Service-account keys and other credential files
+*.json
+lists/*
+!lists/example.txt
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
