@@ -1,5 +1,7 @@
 # X Post Monitor
 
+![X Post Monitor: a feed of posts, one keyword match, one Telegram alert](docs/banner.png)
+
 [![Tests](https://github.com/alrzwghn80/x-post-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/alrzwghn80/x-post-monitor/actions/workflows/tests.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 
