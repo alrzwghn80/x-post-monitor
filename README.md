@@ -1,7 +1,17 @@
 # X Post Monitor
 
+[![Tests](https://github.com/alrzwghn80/x-post-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/alrzwghn80/x-post-monitor/actions/workflows/tests.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+
 Watches a list of public X (Twitter) accounts and sends a Telegram alert when one of them
 publishes a new post that contains one of your keywords.
+
+An alert looks like this:
+
+```text
+🔔 @github | 14:32
+https://x.com/github/status/...
+```
 
 It started as a helper script for following a Web3 project's community and was later
 rewritten into this small, tested package.
@@ -16,6 +26,18 @@ rewritten into this small, tested package.
 
 ## How it works
 
+```mermaid
+flowchart LR
+    A[Watch list] --> B[Read profile<br/>Selenium]
+    B --> C{Recent and<br/>keyword match?}
+    C -- no --> D[Skip]
+    C -- yes --> E{Already sent<br/>to this chat?}
+    E -- yes --> D
+    E -- no --> F[Telegram alert]
+    F -- accepted --> G[(SQLite history)]
+    F -- failed --> H[Retry next round]
+```
+
 | Module | Job |
 |---|---|
 | `browser.py` | reads recent posts from a profile page with Selenium |
@@ -24,6 +46,17 @@ rewritten into this small, tested package.
 | `storage.py` | remembers which chat received which post |
 | `monitor.py` | connects the parts above |
 | `config.py` | settings and watch lists |
+
+## Design decisions
+
+- **Replaceable parts.** `monitor.py` depends on three small interfaces (reader, notifier,
+  store), so the logic is tested without a browser or network.
+- **A post counts as sent only after Telegram accepts it.** If a message fails, the next
+  round tries again for that chat only.
+- **Pinned posts don't stop the scan.** A pinned post can be old, so the last visible post
+  decides when to stop scrolling.
+- **The bot token stays out of the logs.** Request errors contain the URL, and with it the
+  token, so only the error type is logged.
 
 ## Setup
 
@@ -38,6 +71,13 @@ cp .env.example .env             # Windows: copy .env.example .env
 
 Fill in `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_IDS` in `.env`, then put one username per
 line in a text file inside `lists/`.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `KEYWORDS` | comma separated; empty means every new post | empty |
+| `MAX_AGE_HOURS` | ignore posts older than this | `2` |
+| `PAUSE_SECONDS` | pause between two accounts | `10` |
+| `DATA_DIR` | Chrome profiles and delivery history | `data` |
 
 ## Usage
 
